@@ -10,6 +10,12 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: unzip -q *.zip -d project
+      - name: Signing key
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          echo "$SIGNING_KEY" | base64 -d > project/mihon.jks
+          printf '%s\n' "storeFile=$PWD/project/mihon.jks" storePassword=android keyAlias=mihon keyPassword=android > project/keystore.properties
       - run: bash gradlew assembleDebug
         working-directory: project
       - uses: actions/upload-artifact@v7
